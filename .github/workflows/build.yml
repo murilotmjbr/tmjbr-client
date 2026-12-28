@@ -1,0 +1,34 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tar -xf tmjbr-client.zip
+      - run: cargo build --release
+        working-directory: tmjbr-client/launcher
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tmjbr-client-windows
+          path: tmjbr-client/launcher/target/release/tmjbr-client.exe
+  mod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q tmjbr-client.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 7.6.4
+      - run: gradle build -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64
+        working-directory: tmjbr-client/mod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tmjbr-mod
+          path: tmjbr-client/mod/build/libs/tmjbr-mod.jar
